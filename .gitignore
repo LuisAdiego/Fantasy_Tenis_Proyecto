@@ -1,0 +1,7 @@
+# Se genera al ejecutar y no se sube
+token.txt
+__pycache__/
+venv/
+
+# Base de datos (con las cuentas de los usuarios), registros y paginas guardadas al explorar Sofascore
+data/
