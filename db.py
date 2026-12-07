@@ -1,9 +1,4 @@
-"""Capa de base de datos del fantasy de tenis.
-
-Aquí se define dónde se guardan los datos (SQLite, un único archivo) y
-qué tablas existen. Todo lo demás (scraper, API, fórmulas) lee y escribe
-a través de este módulo, así que da igual de dónde vengan los datos.
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 import os
 import sqlite3
 from pathlib import Path

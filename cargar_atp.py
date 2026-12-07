@@ -1,15 +1,4 @@
-"""Carga en la base de datos un CSV de partidos de la ATP (formato de Jeff Sackmann).
-
-Lee el archivo (por ejemplo atp_matches_2026.csv) y rellena las tablas jugador,
-torneo, partido, estadistica_partido y ranking. Por defecto solo carga Masters 1000
-y Grand Slams, que son los torneos del proyecto.
-
-Uso:
-    python cargar_atp.py atp_matches_2026.csv
-    python cargar_atp.py atp_matches_2026.csv --todos     # también ATP 250/500 y Davis Cup
-
-Se puede ejecutar varias veces con el mismo archivo: no duplica nada.
-"""
+#Desde aqui, redactado a mano y revisado con Claude Sonet 5.5.
 import argparse
 import csv
 import sys
@@ -17,12 +6,12 @@ from collections import Counter
 
 import db
 
-# Nivel de torneo en el CSV -> nombre que usamos en nuestra tabla `torneo`.
+
 CATEGORIAS = {"G": "Grand Slam", "M": "Masters 1000", "A": "ATP 250/500", "D": "Davis Cup"}
 
 
 def entero(texto):
-    """Convierte un texto a número entero; si está vacío devuelve None (dato que falta)."""
+
     texto = (texto or "").strip()
     if not texto:
         return None
@@ -30,16 +19,10 @@ def entero(texto):
 
 
 def fecha(texto):
-    """'20260105' -> '2026-01-05'."""
     return f"{texto[:4]}-{texto[4:6]}-{texto[6:8]}"
 
 
 def estadisticas(fila, prefijo, partido_id, jugador_id):
-    """Estadísticas de un jugador en un partido. 'w_' = ganador, 'l_' = perdedor.
-
-    Devuelve None si el CSV no trae estadísticas de ese partido (por ejemplo, un
-    walkover, o un torneo del que no hay datos).
-    """
     if not (fila[prefijo + "svpt"] or "").strip():
         return None
     return {
@@ -55,7 +38,7 @@ def estadisticas(fila, prefijo, partido_id, jugador_id):
         "break_points_afrontados": entero(fila[prefijo + "bpFaced"]),
     }
 
-
+#Desde aquí, redactado con Claude Sonet 5.5 y revisado a mano.
 def cargar(ruta, todos=False):
     cuenta = Counter()
     db.crear_tablas()

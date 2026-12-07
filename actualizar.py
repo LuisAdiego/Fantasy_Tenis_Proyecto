@@ -1,19 +1,7 @@
-"""Actualizador automático.
-
-Cada cierto tiempo pregunta a una fuente qué partidos han terminado y guarda en
-la base de datos los que todavía no tenía. Pensado para dejarlo funcionando
-mientras dura un torneo.
-
-Ejemplos:
-    python actualizar.py                          # modo automático: sigue el calendario, sin direcciones
-    python actualizar.py --semilla "https://www.sofascore.com/...#id:17428229"   # un torneo concreto
-    python actualizar.py --partidos "https://www.sofascore.com/...#id:17428229"  # partidos concretos
-    python actualizar.py --ciclos 4 --cada 0.05   # prueba rápida: 4 consultas y parar
-"""
+#Redactado con Claude Sonet 5.5 y revisado a mano.
 import argparse
 import time
 from datetime import date, datetime
-
 import calendario
 import db
 from fuente_sofascore import FuenteSofascore
@@ -28,11 +16,6 @@ def partido_ya_guardado(con, partido_id):
 
 
 def guardar_partido(con, datos):
-    """Guarda un partido completo: torneo, jugadores, partido y estadísticas.
-
-    El orden importa: primero lo que otras tablas referencian (torneo y jugadores)
-    y después el partido y sus estadísticas.
-    """
     reconciliar_torneo(con, datos["torneo"])
     previa = con.execute("SELECT fecha_inicio FROM torneo WHERE id = ?", (datos["torneo"]["id"],)).fetchone()
     db.guardar(con, "torneo", datos["torneo"])
@@ -42,7 +25,6 @@ def guardar_partido(con, datos):
     for estadistica in datos["estadisticas"]:
         db.guardar(con, "estadistica_partido", estadistica)
     guardar_ranking(con, datos, previa["fecha_inicio"] if previa else None)
-
 
 def reconciliar_torneo(con, torneo):
     """Enlaza el torneo real que llega de Sofascore con el que dimos de alta antes de que empezase.

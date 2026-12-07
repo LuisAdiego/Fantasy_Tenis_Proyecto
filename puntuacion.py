@@ -1,14 +1,5 @@
-"""Fórmula de puntuación del fantasy de tenis (BORRADOR v1).
-
-Convierte lo que hizo un tenista en un partido en puntos fantasy. Todos los
-números que se pueden ajustar están en PESOS, arriba del todo: para cambiar la
-fórmula basta con tocar esos valores, no el código de abajo.
-
-Uso:
-    python puntuacion.py "Madrid Masters"        # clasificación de ese torneo
-    python puntuacion.py "Madrid Masters" 20     # las 20 primeras posiciones
-    python puntuacion.py                         # lista los torneos disponibles
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
+#Los puntos otorgados por cada estadística y la fórmula de la utnuación la hemos ideado nosotros
 import math
 import re
 import sys

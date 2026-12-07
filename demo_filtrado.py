@@ -1,16 +1,6 @@
-"""Demostración del filtrado de datos (sirve para las figuras del informe). No abre Chrome ni internet.
-
-Toma el texto guardado de un partido real de Sofascore (ejemplos/partido_texto.txt) y lo pasa por el mismo
-filtro que usa el actualizador, primero tal cual y luego estropeado de cinco formas distintas. Cada línea
-«descartado: ...» es la que imprimiría actualizar.py ante un partido así.
-
-Uso:
-    python demo_filtrado.py
-    python demo_filtrado.py otro_partido.txt
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 import sys
 from pathlib import Path
-
 import db
 import filtrado
 import fuente_sofascore as fs

@@ -1,18 +1,4 @@
-"""Lanzador único: arranca la API, el servidor TCP y el actualizador con un solo comando.
-
-Los lanza a la vez como procesos independientes, muestra la salida de cada uno con una etiqueta
-([api], [servidor] o [actualizador]) y, al pulsar Ctrl+C, los para a todos.
-
-Por qué dos procesos y no uno: la API tiene que estar siempre respondiendo, y el actualizador pasa
-minutos esperando a Chrome y a Sofascore. Si fuesen el mismo proceso, la API se quedaría colgada
-mientras el actualizador trabaja. Se comunican a través de la base de datos (SQLite).
-
-Ejemplos:
-    python iniciar.py                                  # TODO SOLO: calendario, torneo en curso, sin direcciones
-    python iniciar.py --semilla "https://www.sofascore.com/es/tennis/match/...#id:17428229"
-    python iniciar.py --sin-actualizador               # solo la API (por ejemplo, para enseñar la app)
-    python iniciar.py --ahora 2026-10-30               # simula esa fecha (para probar el candado de equipos)
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 import argparse
 import os
 import signal

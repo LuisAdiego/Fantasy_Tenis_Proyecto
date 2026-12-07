@@ -1,28 +1,4 @@
-"""Servidor TCP del fantasy de tenis, con avisos en vivo.
-
-Protocolo: cada mensaje es UN objeto JSON en UNA línea (termina en \\n), en los dos sentidos.
-
-  Cliente -> servidor                                  Servidor -> cliente
-  {"cmd": "torneos"}                                   {"ok": true, "torneos": [...]}
-  {"cmd": "registro", "nombre": .., "clave": ..}       {"ok": true, "usuario": {...}}
-  {"cmd": "login", "nombre": .., "clave": ..}          {"ok": true, "usuario": {...}, "token": ".."}
-  {"cmd": "mi_equipo", "token": .., "torneo": ..}      {"ok": true, "equipo": {...}}
-  {"cmd": "clasificacion", "torneo": ..}               {"ok": true, "clasificacion": [...]}
-  {"cmd": "puntos", "torneo": .., "equipo": [ids]}     {"ok": true, "jugadores": [...], "total": ..}
-  {"cmd": "suscribir", "token": .., "torneo": ..}      {"ok": true, ...} y, a partir de ahí, el servidor
-                                                       EMPUJA avisos {"evento": "partidos_nuevos", ...}
-  (cualquier error)                                    {"ok": false, "error": "motivo"}
-
-`torneo` puede ser el id (p. ej. "2026-1536") o el nombre ("Madrid Masters").
-
-Cómo se conecta con el resto del proyecto (todo comparte la base de datos SQLite):
-  Sofascore -> fuente_sofascore.py -> actualizar.py -> tenis.db -> ESTE servidor -> clientes
-Un hilo vigilante mira la base de datos cada INTERVALO segundos; cuando actualizar.py guarda un
-partido nuevo, recalcula los puntos (puntuacion.py, fantasy.py) y avisa por TCP a los clientes
-suscritos a ese torneo.
-
-Uso:  python servidor.py            (escucha en 127.0.0.1:5000)
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 import json
 import socket
 import threading
@@ -55,8 +31,6 @@ class Conexion:
             self.escritor.write(json.dumps(objeto, ensure_ascii=False) + "\n")
             self.escritor.flush()
 
-
-# ------------------------------------------------------------------ utilidades
 def buscar_torneo(valor):
     filas = db.consultar("SELECT * FROM torneo WHERE id = ? OR nombre = ?", (valor, valor))
     return filas[0] if filas else None

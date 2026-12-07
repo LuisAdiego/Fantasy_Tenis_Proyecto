@@ -1,15 +1,4 @@
-"""Lógica del fantasy: usuarios, equipos de 6 jugadores y puntos de equipo.
-
-Reglas (las comprueba validar_equipo):
-  - Un equipo tiene exactamente TAMANO_EQUIPO jugadores, sin repetir.
-  - Los jugadores tienen que tener precio en ese torneo (es decir, ranking).
-  - La suma de precios no puede pasar del presupuesto del torneo.
-  - Solo se puede montar o cambiar mientras el torneo no haya empezado (equipos_abiertos).
-Cada usuario tiene como mucho un equipo por torneo; volver a guardarlo lo sustituye.
-Los puntos del equipo son la suma de los puntos del torneo de sus jugadores (puntuacion.py).
-
-Aquí no hay nada de web: api.py solo llama a estas funciones.
-"""
+#La clase EquipoNoValido ha sido redactada por Claude 5.5. El resto se ha redactado a mano. 
 import os
 from datetime import date
 
@@ -19,15 +8,12 @@ TAMANO_EQUIPO = 6
 
 
 def hoy():
-    """La fecha de hoy. Se puede fijar con la variable de entorno TENIS_AHORA (AAAA-MM-DD) para probar
-    o hacer demostraciones con torneos antiguos, sin cambiar el reloj del ordenador."""
     fijada = os.environ.get("TENIS_AHORA")
     return date.fromisoformat(fijada) if fijada else date.today()
 
 
 def equipos_abiertos(torneo):
-    """¿Se pueden todavía montar o cambiar equipos? Solo hasta que empieza el torneo:
-    el día de su fecha de inicio ya no."""
+
     return hoy() < date.fromisoformat(torneo["fecha_inicio"])
 
 

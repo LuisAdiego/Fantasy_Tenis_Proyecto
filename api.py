@@ -1,12 +1,4 @@
-"""API del fantasy de tenis (FastAPI).
-
-Una API es un programa que responde a peticiones por internet (aquí, por HTTP)
-devolviendo datos en formato JSON. Esta sirve lo que hay guardado en la base
-de datos; la futura web, o cualquier otro programa, podrá consultarla.
-
-Arrancar:  uvicorn api:app --reload
-Documentación interactiva (se genera sola):  http://127.0.0.1:8000/docs
-"""
+#Redactado con Claude Sonet 5.5 y revisado a mano.
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query

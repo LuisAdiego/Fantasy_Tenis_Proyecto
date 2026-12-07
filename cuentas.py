@@ -1,14 +1,4 @@
-"""Cuentas de usuario: registro, inicio de sesión y sesiones con token.
-
-Cómo funciona (todo con la biblioteca estándar de Python):
-  - La clave NUNCA se guarda: se guarda «sal$hash». El hash es PBKDF2-SHA256, un cálculo lento a
-    propósito (muchas vueltas) para que adivinar claves probando una a una sea caro. La sal es un
-    texto aleatorio distinto para cada usuario, así dos usuarios con la misma clave no dan el mismo hash.
-  - Al iniciar sesión se crea un TOKEN aleatorio y se le da al cliente. En la base de datos solo se
-    guarda el hash del token, así que si alguien se llevase la base de datos no podría usar las sesiones.
-  - El cliente manda el token en cada petición (cabecera «Authorization: Bearer <token>»).
-    El token caduca a los DIAS_SESION días y se invalida al cerrar sesión.
-"""
+#Redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 import hashlib
 import hmac
 import secrets

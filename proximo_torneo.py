@@ -1,25 +1,4 @@
-"""Da de alta un torneo que todavía no ha empezado, para poder montar equipos antes de que empiece.
-
-Solo se puede fichar a los jugadores que juegan el torneo. Como el cuadro suele no estar disponible
-hasta unos días antes, hay dos formas de decir quiénes son:
-  --jugadores N   los N mejor clasificados según el último ranking conocido (por defecto 56, el
-                  tamaño de un Masters pequeño; los de 96 son --jugadores 96, y un Grand Slam 128)
-  --lista FICHERO un nombre por línea (la lista oficial de inscritos), tal como aparecen en la base
-                  de datos. Los nombres que no se encuentren se muestran para que los revises.
-Se puede volver a ejecutar con la lista oficial cuando se publique: sustituye a los participantes.
-
-Los precios se calculan con el último ranking conocido de cada participante. Cuando el torneo empiece
-y el actualizador lea sus partidos, se completan los datos y el ranking propio del torneo.
-
-IMPORTANTE: el nombre del torneo tiene que ser EXACTAMENTE el de Sofascore (línea «Competición» de la
-página de un partido, p. ej. «Paris, France»), porque el identificador sale de él y así el
-actualizador reconoce el mismo torneo.
-
-Uso:
-    python proximo_torneo.py --siguiente                     # el próximo del calendario, sin escribir nada más
-    python proximo_torneo.py "Paris, France" --fecha 2027-11-01 --jugadores 56
-    python proximo_torneo.py "Paris, France" --fecha 2027-11-01 --lista inscritos.txt
-"""
+#Redactado con Claude Sonet 5.5 y revisado a mano.
 import argparse
 import sys
 from datetime import date

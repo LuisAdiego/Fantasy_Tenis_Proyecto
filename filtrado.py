@@ -1,33 +1,13 @@
-"""Filtrado y homogeneización de los datos que llegan de las fuentes.
-
-Aquí están las reglas que deciden si un partido se guarda y cómo se unifica con lo que ya
-tenemos. Son funciones puras (no abren webs ni escriben en la base de datos), así que se
-pueden probar con datos de ejemplo.
-
-  1. normalizar_nombre / Jugadores: el mismo tenista puede llamarse distinto según la fuente
-     («Taylor Fritz», «TAYLOR FRITZ», «Taylor  Fritz»). Se compara el nombre sin tildes,
-     mayúsculas ni signos, y si ya existe en la base de datos se reutiliza su identificador.
-  2. validar_estadisticas: comprueba que las estadísticas de un partido cuadran entre sí
-     (los puntos ganados al saque más a la devolución suman el total, etc.). Si no cuadran,
-     el partido no se guarda: es mejor no puntuar a nadie que puntuar con datos mal leídos.
-"""
+#Desde aqui, redactado a mano y revisado por Claude 5.5 para arreglar fallos.
 import re
 import unicodedata
-
 import db
 
-# Los identificadores de jugadores nuevos empiezan aquí, muy por encima de los del archivo
-# histórico (que son menores de 300.000), para que nunca choquen.
 PRIMER_ID_NUEVO = 9_000_000
-
-# Sofascore a veces cuenta un punto de más o de menos entre las estadísticas de los dos jugadores
-# (en un partido real, los puntos ganados a la devolución de uno diferían en 1 de los que perdía
-# el rival al saque). Se tolera esa diferencia pequeña, pero no un error de lectura grande.
 TOLERANCIA_PUNTOS = 2
 
 
 def normalizar_nombre(nombre):
-    """'Taylor  Fritz' / 'TAYLOR FRITZ' / 'Táylor Fritz' -> 'taylor fritz'."""
     sin_tildes = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode()
     solo_letras = re.sub(r"[^a-z ]", "", sin_tildes.lower().replace("-", " "))
     return " ".join(solo_letras.split())
@@ -55,17 +35,8 @@ class Jugadores:
         self.siguiente += 1
         return self.por_nombre[clave], True
 
-
+#Desde aqui, redactado con Claude Sonet 5.5 y revisado a mano.
 def validar_estadisticas(izq, der):
-    """Comprueba que las estadísticas de los dos jugadores son coherentes.
-
-    `izq` y `der` son diccionarios con (algunos de) estos números del partido:
-    puntos_saque, primeros_saques_dentro, puntos_ganados_1er, puntos_ganados_2o,
-    break_points_salvados, break_points_afrontados, puntos_ganados_sacando,
-    puntos_totales, puntos_ganados_devolucion, breaks_convertidos.
-    Las comprobaciones que necesitan un dato que falta simplemente se saltan.
-    Devuelve la lista de problemas encontrados (vacía si todo cuadra).
-    """
     problemas = []
 
     def hay(*claves):

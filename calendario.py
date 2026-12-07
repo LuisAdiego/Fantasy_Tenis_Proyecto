@@ -1,23 +1,8 @@
-"""Calendario de los torneos que puntúan (Masters 1000 y Grand Slams) y la lógica de «¿toca mirar?».
+#Redactado mayoritariamente a mano, con funciones revisadas y modificadas por Claude Sonet 5.5 si algo no funciona.
 
-Por qué existe: el actualizador gasta mucho (abre Chrome y recorre decenas de páginas). Fuera de un
-torneo no hay nada que mirar, así que con este calendario se queda dormido y no abre Chrome.
-También sirve para dar de alta el torneo siguiente sin que nadie escriba su nombre y su fecha.
-
-Las fechas son las del calendario ATP 2027 publicado en enero de 2026 y pueden cambiar (la ATP las
-ajusta a veces): si un torneo cambia de día, se corrige aquí. `inicio` es el primer día de cuadro
-principal (los Masters de 12 días empiezan en miércoles/jueves; el Grand Slam, en domingo o lunes)
-y `fin` es la final.
-
-El campo `nombre` es el que usamos al dar de alta el torneo ANTES de que empiece. Los torneos que
-trae Sofascore se identifican con su propio nombre; cuando llega el primer partido real,
-actualizar.reconciliar_torneo() enlaza uno con otro por categoría y fecha, así que no hace falta que
-el nombre coincida letra por letra.
-"""
 import os
 from datetime import date, timedelta
 
-# jugadores = tamaño del cuadro (Masters de 12 días: 96; Monte-Carlo y París: 56; Grand Slam: 128)
 EVENTOS = [
     {"nombre": "Australian Open",            "categoria": "Grand Slam",   "superficie": "Hard",  "inicio": "2027-01-17", "fin": "2027-01-31", "jugadores": 128},
     {"nombre": "Indian Wells, United States", "categoria": "Masters 1000", "superficie": "Hard",  "inicio": "2027-03-03", "fin": "2027-03-14", "jugadores": 96},
@@ -34,12 +19,11 @@ EVENTOS = [
     {"nombre": "Paris, France",               "categoria": "Masters 1000", "superficie": "Hard",  "inicio": "2027-11-01", "fin": "2027-11-07", "jugadores": 56},
 ]
 
-DIAS_MARGEN = 1      # se empieza a mirar un día antes de empezar y se sigue un día después de la final
-DIAS_PREVIOS = 14    # el torneo se da de alta (jugadores y precios) con esta antelación para poder fichar
+DIAS_MARGEN = 1      
+DIAS_PREVIOS = 14    
 
 
 def hoy():
-    """La fecha de hoy; con TENIS_AHORA (AAAA-MM-DD) se puede simular otra para probar."""
     fijada = os.environ.get("TENIS_AHORA")
     return date.fromisoformat(fijada) if fijada else date.today()
 
@@ -49,8 +33,6 @@ def _fechas(evento):
 
 
 def eventos_activos(fecha=None, eventos=None):
-    """Los torneos en juego (con un día de margen por cada lado). Casi siempre es uno, pero dos Masters
-    seguidos (Toronto y Cincinnati) pueden coincidir un día."""
     fecha = fecha or hoy()
     activos = []
     for evento in eventos or EVENTOS:
@@ -61,20 +43,17 @@ def eventos_activos(fecha=None, eventos=None):
 
 
 def evento_activo(fecha=None, eventos=None):
-    """El primer torneo en juego, o None."""
     activos = eventos_activos(fecha, eventos)
     return activos[0] if activos else None
 
 
 def proximo_evento(fecha=None, eventos=None):
-    """El primer torneo que todavía no ha empezado (None si el calendario se ha acabado)."""
     fecha = fecha or hoy()
     futuros = [e for e in (eventos or EVENTOS) if _fechas(e)[0] > fecha]
     return min(futuros, key=lambda e: _fechas(e)[0], default=None)
 
 
 def eventos_por_dar_de_alta(fecha=None, eventos=None):
-    """Los torneos en juego o que empiezan dentro de DIAS_PREVIOS días o menos."""
     fecha = fecha or hoy()
     lista = eventos_activos(fecha, eventos)
     for evento in eventos or EVENTOS:

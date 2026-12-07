@@ -1,45 +1,23 @@
-"""Fuente de datos REAL: lee partidos terminados de Sofascore con Selenium.
-
-Ofrece partidos_terminados(), que devuelve partidos con este formato (el resto del programa
-no necesita saber de dónde vienen):
-
-    {"torneo": {...}, "jugadores": [{...}, {...}], "partido": {...}, "estadisticas": [{...}, {...}]}
-
-Se divide en dos mitades, para poder probar la primera sin abrir ninguna web:
-
-  1. parsear_partido(texto, url, jugadores): funciones puras. Reciben el TEXTO visible de la
-     página de un partido y devuelven el partido en nuestro formato, o lanzan PartidoNoValido
-     explicando por qué se descarta (no es Masters 1000, no ha terminado, estadísticas que no
-     cuadran...). Aquí vive el filtrado.
-  2. FuenteSofascore: abre Chrome con Selenium, carga cada partido, cierra el aviso de cookies,
-     lee el texto y se lo pasa a parsear_partido.
-
-Prueba sin internet, con el texto de una página de partido guardado en un archivo:
-    python fuente_sofascore.py ejemplos/partido_texto.txt "https://www.sofascore.com/...#id:17428229"
-"""
+#Desde aquí, redactado a mano, y revisado con Claude Sonet 5.5 si algo no funciona. La clase la ha definido Claude.
 import json
 import os
 import re
 import sys
 import time
 from datetime import date
-
 import calendario
 import db
 import filtrado
 
-# ---- Cómo traducimos los textos de Sofascore a los valores de nuestra base de datos ----
-CATEGORIAS = {"ATP 1000": "Masters 1000"}          # además, cualquier texto con «Grand Slam»
+
+CATEGORIAS = {"ATP 1000": "Masters 1000"}
 SUPERFICIES = {"Dura indoor": "Hard", "Dura outdoor": "Hard", "Dura": "Hard",
                "Tierra batida": "Clay", "Tierra": "Clay", "Hierba": "Grass"}
 RONDAS = {"Final": "F", "Semifinal": "SF", "Semifinales": "SF", "Cuartos de final": "QF",
           "Octavos de final": "R16", "16avos de final": "R32", "32avos de final": "R64",
-          "64avos de final": "R128",
-          # Los Masters con cuadro de 56 usan estos nombres:
-          "Dieciseisavos de final": "R32", "Treintaidosavos de final": "R64", "Sesentaicuatroavos de final": "R128",
-          "Ronda de 32": "R32", "Ronda de 64": "R64", "Ronda de 128": "R128"}
+          "64avos de final": "R128", "Dieciseisavos de final": "R32", "Treintaidosavos de final": "R64", 
+          "Sesentaicuatroavos de final": "R128", "Ronda de 32": "R32", "Ronda de 64": "R64", "Ronda de 128": "R128"}
 
-# Estadísticas que lee la página, agrupadas por su sección (el nombre «Total» sale en dos).
 ESTADISTICAS = {
     "Servicio": ["Aces", "Dobles faltas", "Primer servicio", "Segundo servicio", "Puntos con 1er saque",
                  "Puntos con 2º saque", "Juegos de servicio jugados", "Puntos de quiebre recuperados"],
@@ -54,18 +32,14 @@ NECESARIAS = ["Aces", "Dobles faltas", "Primer servicio", "Puntos con 1er saque"
 
 
 class PartidoNoValido(Exception):
-    """El partido no se guarda. `reintentar` indica si merece la pena volver a mirarlo más tarde."""
 
     def __init__(self, motivo, reintentar=False, cuenta_intento=True):
         super().__init__(motivo)
         self.motivo = motivo
         self.reintentar = reintentar
         self.cuenta_intento = cuenta_intento
-
-
-# ------------------------------------------------------------------ 1. Lectura del texto
+        
 def id_evento(url):
-    """El identificador del partido va al final de la dirección: ...#id:17428229"""
     m = re.search(r"#id:(\d+)", url)
     if m:
         return m.group(1)
@@ -74,7 +48,6 @@ def id_evento(url):
 
 
 def valor_siguiente(lineas, etiqueta):
-    """Texto de la línea que sigue a la que vale `etiqueta` (None si no está)."""
     for i, linea in enumerate(lineas[:-1]):
         if linea == etiqueta:
             return lineas[i + 1]
@@ -82,12 +55,8 @@ def valor_siguiente(lineas, etiqueta):
 
 
 def leer_estadisticas(lineas):
-    """{(sección, nombre): (valor del jugador izquierdo, valor del derecho)}.
-
-    En el texto cada estadística son tres líneas seguidas: valor izquierda, nombre, valor derecha.
-    """
     try:
-        inicio = lineas.index("TODOS")          # pestañas TODOS | 1.º | 2.º: nos quedamos con «TODOS»
+        inicio = lineas.index("TODOS")
     except ValueError:
         return {}
     encontradas, seccion = {}, None
@@ -103,7 +72,6 @@ def leer_estadisticas(lineas):
 
 
 def numeros(valor):
-    """'47/61 (77%)' -> (47, 61) ; '6' -> (6, None) ; otra cosa -> (None, None)."""
     m = re.match(r"^(\d+)/(\d+)", valor or "")
     if m:
         return int(m.group(1)), int(m.group(2))
@@ -111,8 +79,6 @@ def numeros(valor):
 
 
 def estadisticas_de(encontradas, lado):
-    """Pasa las estadísticas de un jugador (lado 0 = izquierda, 1 = derecha) a nuestras columnas,
-    más los datos extra que solo sirven para comprobar que todo cuadra."""
     def v(seccion, nombre):
         par = encontradas.get((seccion, nombre))
         return numeros(par[lado]) if par else (None, None)
@@ -126,7 +92,6 @@ def estadisticas_de(encontradas, lado):
         "puntos_ganados_2o": v("Servicio", "Puntos con 2º saque")[0],
         "break_points_salvados": v("Servicio", "Puntos de quiebre recuperados")[0],
         "break_points_afrontados": v("Servicio", "Puntos de quiebre recuperados")[1],
-        # --- solo para validar, no se guardan ---
         "puntos_ganados_sacando": v("Puntos", "Puntos ganados sacando")[0],
         "puntos_totales": v("Puntos", "Total")[0],
         "puntos_ganados_devolucion": v("Puntos", "Puntos ganados con la devolución")[0],
@@ -135,23 +100,18 @@ def estadisticas_de(encontradas, lado):
 
 
 def set_normal(h, a):
-    """¿Es un set que acaba sin tie-break? (6-0 a 6-4, o 7-5)"""
     return (max(h, a) == 6 and min(h, a) <= 4) or (max(h, a) == 7 and min(h, a) == 5)
 
 
 def set_con_tiebreak(h, tb_h, a, tb_a):
-    """¿Es un 7-6 / 6-7 con un tie-break válido? (7 puntos con 2 de ventaja, o más si hace falta)"""
     if {h, a} != {6, 7}:
         return False
     ganador, perdedor = (tb_h, tb_a) if h == 7 else (tb_a, tb_h)
     return ganador >= 7 and ganador - perdedor >= 2 and (ganador == 7 or ganador - perdedor == 2)
 
+#Desde aquí, redactado mayoritariamente por Claude Sonet 5.5, y revisado a mano.
 
 def interpretar_sets(nums, quedan, ganados_izq):
-    """Todas las formas de repartir los números en `quedan` sets que dejan `ganados_izq` sets al jugador
-    de la izquierda. Un set normal ocupa 2 números (juegos izquierda, juegos derecha); un set con
-    tie-break ocupa 4 (juegos izquierda, puntos del tie-break izquierda, juegos derecha, puntos
-    del tie-break derecha), como en «7 7 6 3» = 7-6 con tie-break 7-3."""
     if quedan == 0:
         return [[]] if not nums and ganados_izq == 0 else []
     soluciones = []
@@ -169,9 +129,6 @@ def interpretar_sets(nums, quedan, ganados_izq):
 
 
 def leer_marcador(lineas, inicio):
-    """Lee los números que siguen a «FT - 1h 11m»: los juegos de cada set (con los puntos del
-    tie-break si lo hubo) y, al final, un par con los sets ganados por cada jugador.
-    Devuelve (sets, sets ganados); cada set es (juegos izquierda, juegos derecha, tie-break o None)."""
     nums = []
     for linea in lineas[inicio:]:
         if not linea.isdigit():
@@ -201,8 +158,6 @@ def leer_clasificacion(lineas):
                     (int(bloque[3][:-1]), int(bloque[4].replace(".", "")))]
     return None
 
-
-# ------------------------------------------------------------------ 2. Del texto al partido
 def parsear_partido(texto, url, jugadores):
     """Convierte el texto visible de la página de un partido al formato de nuestra base de datos."""
     lineas = [l.strip() for l in texto.splitlines() if l.strip()]
@@ -330,8 +285,6 @@ b.click();
 return 1;
 """
 
-
-# ------------------------------------------------------------------ 3. La parte que abre la web
 class FuenteSofascore:
     """Abre cada partido en Chrome (Selenium) y lo convierte con parsear_partido.
 
@@ -629,7 +582,6 @@ class FuenteSofascore:
             torneo["fecha_inicio"] = min(torneo["fecha_inicio"], previa[0]["fecha_inicio"])
 
 
-# ------------------------------------------------------------------ prueba sin internet
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit('Uso: python fuente_sofascore.py ejemplos/partido_texto.txt "https://...#id:17428229"')

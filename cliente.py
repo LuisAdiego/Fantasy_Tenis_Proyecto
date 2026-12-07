@@ -1,15 +1,4 @@
-"""Cliente de línea de comandos del fantasy de tenis.
-
-    python cliente.py torneos
-    python cliente.py registro NOMBRE CLAVE
-    python cliente.py login NOMBRE CLAVE            (guarda el token en token.txt)
-    python cliente.py mi-equipo TORNEO
-    python cliente.py clasificacion TORNEO
-    python cliente.py puntos TORNEO ID [ID ...]     (puntos de jugadores sueltos, sin login)
-    python cliente.py suscribir TORNEO              (se queda esperando avisos; Ctrl+C para salir)
-
-TORNEO es el id (p. ej. 2026-1536) o el nombre ("Madrid Masters").
-"""
+#Redactado a mano, revisado y modificado por Claude 5.5 si algo no funcionaba.
 import json
 import socket
 import sys
@@ -44,7 +33,7 @@ def pedir(mensaje):
 def hora():
     return datetime.now().strftime("%H:%M:%S")
 
-
+#Desde aquí, redactado mayoritariamente con Claude Sonet 5.5 y revisado a mano.
 def mostrar_aviso(a):
     print(f"\n[{hora()}] Nuevos partidos en {a['torneo']['nombre']}:")
     for p in a["partidos"]:

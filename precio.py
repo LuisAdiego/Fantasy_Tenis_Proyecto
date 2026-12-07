@@ -1,29 +1,7 @@
-"""Fórmula de precio del fantasy de tenis (BORRADOR v1).
-
-El precio de cada jugador se calcula UNA VEZ al inicio de cada torneo y se
-mantiene fijo durante todo el torneo (así todos los usuarios tienen el mismo
-presupuesto y los mismos precios al montar el equipo).
-
-    precio objetivo = precio base (según su ranking) x factor de forma
-    precio nuevo    = mezcla del precio anterior y el precio objetivo
-
-- Precio base: baja con el ranking. El nº 1 es el más caro.
-- Factor de forma: compara lo que ha puntuado últimamente con lo que se espera de
-  un jugador de su ranking. Si rinde por encima, sube; si rinde por debajo, baja.
-  Si ha jugado poco, nos fiamos menos de ese dato.
-- Mezcla con el precio anterior: evita saltos bruscos de un torneo a otro.
-
-Los números ajustables están en PARAMETROS.
-
-Uso:
-    python precio.py "Madrid Masters"              # precios antes de ese torneo
-    python precio.py "Madrid Masters" 20           # los 20 más caros
-    python precio.py --jugador Sinner              # cómo evoluciona su precio
-    python precio.py --presupuesto "Madrid Masters"
-"""
+#Redactado mayoritaramente con Claude Sonet 5.5 y revisado a mano.
+#El sistema para definir el precio del jugador también lo hemos definido nosotros.
 import math
 import sys
-
 import db
 import puntuacion
 
